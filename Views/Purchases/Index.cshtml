@@ -1,0 +1,82 @@
+@model IEnumerable<MVC.Models.Purchase>
+@{
+    ViewData["Title"] = "My Purchases";
+}
+
+<div class="container py-5">
+    <div class="d-flex align-items-center mb-5 pb-3 border-bottom">
+        <h2 class="fw-bold text-gradient mb-0"><i class="bi bi-cart-check me-2"></i>@(User.IsInRole("Admin") ? "All Purchases" : "My Purchases")</h2>
+    </div>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="row mb-5">
+            <div class="col-md-6 mx-auto">
+                <div class="modern-card p-4 text-center text-white" style="background: linear-gradient(135deg, #4e54c8, #8f94fb); border: none; box-shadow: 0 10px 30px rgba(78, 84, 200, 0.3);">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-white bg-opacity-25 rounded-circle mb-3" style="width: 60px; height: 60px;">
+                        <h2 class="mb-0">💰</h2>
+                    </div>
+                    <h5 class="fw-bold mb-2">Total System Income</h5>
+                    <h2 class="display-5 fw-bold mb-0">$@(ViewBag.TotalIncome ?? 0)</h2>
+                    <p class="mb-0 text-white-75">From all user purchases</p>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="glass-panel p-5 text-center rounded-4">
+            <h1 class="display-1 text-muted mb-4"><i class="bi bi-bag-x"></i></h1>
+            <h3 class="fw-bold">No Purchases Yet</h3>
+            <p class="text-muted mb-4 fs-5">You haven't bought any books yet. Explore our catalog to find your next great read!</p>
+            <a asp-controller="Books" asp-action="Index" class="btn btn-modern btn-modern-primary btn-lg">Browse Catalog</a>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col">
+                    <div class="modern-card h-100 d-flex flex-row p-3 align-items-center">
+                        <div style="width: 120px; height: 160px;" class="rounded overflow-hidden shadow-sm flex-shrink-0">
+                            @if (!string.IsNullOrEmpty(item.Book?.ImageUrl))
+                            {
+                                <img src="@item.Book.ImageUrl" class="w-100 h-100" style="object-fit: cover;" alt="@item.Book.Title">
+                            }
+                            else
+                            {
+                                <div class="bg-light w-100 h-100 d-flex justify-content-center align-items-center">
+                                    <i class="bi bi-book text-muted fs-1"></i>
+                                </div>
+                            }
+                        </div>
+                        
+                        <div class="ms-4 flex-grow-1">
+                            <h5 class="fw-bold mb-1">@item.Book?.Title</h5>
+                            <p class="text-muted small mb-2">by @item.Book?.Author</p>
+                            
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge bg-light text-dark border"><i class="bi bi-tag-fill text-primary me-1"></i> @item.Book?.Category?.Name</span>
+                            </div>
+
+                            <p class="mb-1 text-success fw-bold fs-5">$@item.PriceAtPurchase</p>
+                            <p class="text-muted small mb-0"><i class="bi bi-calendar-check me-1"></i> Bought on @item.PurchaseDate.ToString("MMM dd, yyyy")</p>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <p class="text-muted small mb-0 mt-1"><i class="bi bi-person-circle me-1"></i> Buyer: @(item.User?.FullName ?? item.User?.UserName)</p>
+                            }
+                        </div>
+                        
+                        <div class="ms-auto align-self-start">
+                            <a asp-controller="Books" asp-action="Details" asp-route-id="@item.BookId" class="btn btn-sm btn-outline-secondary rounded-circle" title="View Book">
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
